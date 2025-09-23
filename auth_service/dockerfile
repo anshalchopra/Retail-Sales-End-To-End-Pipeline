@@ -1,0 +1,21 @@
+# Use Python slim image
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /app
+
+# Copy requirements and install
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy app code and wait script
+COPY . .
+
+# Make wait-for-it.sh executable
+RUN chmod +x ./wait-for-it.sh
+
+# Expose FastAPI port
+EXPOSE 8000
+
+# CMD: wait for DB before starting FastAPI
+CMD ["./wait-for-it.sh", "db:5432", "--timeout=60", "--strict", "--", "uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
